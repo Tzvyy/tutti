@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+/*
+ * TUTTI — Brutalist Monochrome + Accent
+ * All UI lives in greyscale; accents reserved for CTAs, hover, emphasis.
+ */
+:root {
+  /* Neutrals */
+  --jet: #292929;
+  --davys-gray: #585757;
+  --linen: #f5ece4;
+
+  /* Accents */
+  --pumpkin: #fc6a0a;
+  --golden-gate: #e74504;
+
+  /* Semantic tokens (light/linen base) */
+  --background: var(--linen);
+  --foreground: var(--jet);
+  --muted: var(--davys-gray);
+  --line: rgba(41, 41, 41, 0.18);
+  --line-strong: var(--jet);
+  --accent: var(--pumpkin);
+  --accent-strong: var(--golden-gate);
+}
+
+@theme inline {
+  --color-jet: var(--jet);
+  --color-davys: var(--davys-gray);
+  --color-linen: var(--linen);
+  --color-pumpkin: var(--pumpkin);
+  --color-golden: var(--golden-gate);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+
+  --font-display: var(--font-space-grotesk);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-space-mono);
+}
+
+* {
+  border-color: var(--line);
+}
+
+/*
+ * NOTE: do NOT set `scroll-behavior: smooth` on html — native smooth scroll
+ * fights Lenis (it re-smooths Lenis' per-frame programmatic scrolls, making it
+ * feel snappy/native). Lenis owns smoothing; reduced-motion users get instant
+ * native scroll, which is the desired behavior.
+ */
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--linen);
+}
+
+/* Monospace hierarchy labels: "01 / Services" */
+.label-mono {
+  font-family: var(--font-mono), monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* Oversized, tight-tracked display headlines */
+.display {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+/*
+ * Smooth color/border transitions on ALL elements — this is safe alongside
+ * Framer Motion, which only drives transform + opacity (not color). This is
+ * what makes group-hover color inversions on child <h3>/<p>/<span> ease in.
+ */
+*,
+*::before,
+*::after {
+  transition-property: color, background-color, border-color,
+    text-decoration-color, fill, stroke;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+ * Transform / box-shadow / letter-spacing transitions are scoped to native
+ * interactive tags (+ .interactive) so they never fight Framer Motion, which
+ * animates transform/opacity on div/span/p/li/section/h* wrappers.
+ */
+a,
+button,
+input,
+textarea,
+select,
+summary,
+.interactive {
+  transition-property: color, background-color, border-color, transform,
+    opacity, box-shadow, letter-spacing;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Tactile press feedback on anything clickable that opts in via [data-press]. */
+[data-press]:active {
+  transform: scale(0.97);
+  transition-duration: 80ms;
+}
+
+/* split-type masked reveal: clip each line so words slide up from behind it */
+[data-split-lines] .line {
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+[data-split-lines] .word {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Hover-draw underline for links */
+.link-draw {
+  position: relative;
+  display: inline-block;
+}
+.link-draw::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.link-draw:hover::after,
+.link-draw:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Focus ring for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+
+/*
+ * NOTE: TUTTI intentionally plays all motion for every visitor, so the usual
+ * `prefers-reduced-motion` suppression block is deliberately omitted.
+ */
